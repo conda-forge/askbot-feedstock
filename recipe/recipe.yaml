@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: askbot
+  version: "0.14.0"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/a/askbot/askbot-${{ version }}.tar.gz
+  sha256: bc0c1bd3584f1e4438d4ae20f09e4a1ad91feb4044afca3d525ad8a4ff5d5090
+
+build:
+  number: 0
+  noarch: python
+  python:
+    entry_points:
+      - askbot-setup = askbot.deployment:askbot_setup
+
+requirements:
+  build:
+    - nodejs >=18
+    - pnpm
+    - pnpm-licenses
+  host:
+    - pip
+    - python ${{ python_min }}.*
+  run:
+    - python >=3.11.5
+    - akismet ==1.0.1
+    - beautifulsoup4 >=4.13,<5
+    - bleach >=6.4,<7
+    - celery >=5.5,<6
+    - cryptography
+    - django >=4.2,<5.3
+    - django-appconf >=1.2
+    - django-avatar >=9.0
+    - django-compressor >=4.6,<5
+    - django-countries >=8.2
+    - django-followit ==0.7.0
+    - django-jinja >=2.11,<3
+    - django-keyedcache3 >=1.5.1
+    - django-livesettings3 >=1.7.0,<2
+    - django-picklefield >=3.2,<4
+    - django-ratelimit >=4.1,<5.0
+    - django-recaptcha >=4.1,<5
+    - html5lib ==1.1
+    - jinja2 >=3.1,<4
+    - jinja2-simple-tags >=0.6,<1
+    - jsonfield >=2.0.0
+    - linkify-it-py ==2.0.2
+    - markdown-it-py ==4.0.0
+    - markupsafe
+    - mdit-py-plugins ==0.5.0
+    - oauth2 <=1.9.0.post1
+    - premailer ==3.10.0
+    - psycopg2 >=2.9.6
+    - pygments >=2.15.0
+    - pyjwt >=2.15,<3
+    - python-cas >=1.4.0,<1.7
+    - python-openid2 >=3.0
+    - regex
+    - requests-oauthlib >=1.2.0
+    - requirements-parser >=0.2.0
+    - soupsieve >=4.0,<5
+    - tldextract ==5.1.2
+    - unidecode
+    - urllib3 >=2,<3
+
+tests:
+  - python:
+      imports:
+        - askbot
+        - askbot.bin
+      pip_check: false
+  - script:
+      - python -c "from django.conf import settings; settings.configure()"
+      - python -c "import importlib.util; assert importlib.util.find_spec('askbot')"
+      - askbot-setup --help
+
+about:
+  summary: Question and Answer forum, like StackOverflow, written in python and Django
+  license: MIT AND LGPL-3.0-or-later AND BSD-3-Clause AND GPL-3.0-or-later AND Apache-2.0 AND BSD-2-Clause
+  license_file:
+    - LICENSE
+    - COPYING
+    - askbot/conf/license.py
+    - askbot/media/ThirdPartyLicenses.txt
+  homepage: http://askbot.org
+  documentation: https://pythonhosted.org/askbot/
+
+extra:
+  recipe-maintainers:
+    - mxr-conda
+    - rxm7706
